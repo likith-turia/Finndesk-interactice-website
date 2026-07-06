@@ -1,0 +1,276 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-numeric: var(--font-numeric);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* ===== Finndesk Mercury design tokens (raw) ===== */
+  --ds-purple-magic-600: #5266eb;
+  --ds-purple-magic-700: #465bd1;
+  --ds-purple-magic-800: #3442a6;
+  --ds-purple-magic-600-alpha-3: #5266eb1a;
+  --ds-purple-magic-600-alpha-4: #5266eb29;
+  --ds-purple-base-150: #edecfb;
+  --ds-purple-base-600: #554e7b;
+
+  --ds-neutral-base-100: #f4f5f9;
+  --ds-neutral-base-150: #ededf3;
+  --ds-neutral-magic-600-alpha-3: #7073931a;
+  --ds-neutral-magic-600-alpha-4: #70739329;
+  --ds-neutral-magic-600-alpha-5: #70739338;
+
+  --ds-green-base-150: #e7f1ea;
+  --ds-green-magic-700: #036e43;
+
+  --ds-orange-base-150: #faeae3;
+  --ds-orange-magic-700: #a44200;
+
+  --ds-red-base-150: #fbe8ed;
+  --ds-red-magic-600: #d03275;
+  --ds-red-magic-700: #b0175f;
+  --ds-red-magic-600-alpha-3: #d032751a;
+
+  --ds-blue-base-150: #e0f3f4;
+  --ds-blue-magic-700: #00697b;
+
+  --ds-background-default: #fff;
+  /* Retuned lighter/cooler + higher canvas-vs-card contrast, sampled against the Turiabooks
+     reference (was #ededf3 — too saturated/warm, read as "generic gray SaaS template"). */
+  --ds-background-canvas: #f6f6fb;
+  --ds-background-sidebar: #fbfcfd;
+  /* Subtle gradient wash + a recurring signature accent, so the light theme isn't perfectly flat.
+     Reuses only already-defined purple/teal alpha tokens — no new colors introduced. */
+  --ds-background-canvas-gradient: radial-gradient(1200px 600px at 12% -10%, #5266eb14, transparent 60%),
+    radial-gradient(1000px 520px at 100% 0%, #0d948814, transparent 55%), var(--ds-background-canvas);
+  --ds-gradient-signature: linear-gradient(90deg, #5266eb 0%, #0d9488 100%);
+  --ds-background-primary: #5266eb;
+  --ds-background-primary-hovered: #465bd1;
+  --ds-background-secondary: #7073931a;
+  --ds-background-secondary-hovered: #70739329;
+  --ds-background-emphasized: #5266eb1a;
+  --ds-background-emphasized-hovered: #5266eb29;
+  --ds-background-destructive: #d032751a;
+  --ds-background-destructive-hovered: #d0327529;
+  --ds-background-inverted: #1e1e2a;
+  --ds-background-success: #1885541a;
+  --ds-background-error: #d032751a;
+  --ds-background-warning: #c450001a;
+  --ds-background-input: #fbfcfd;
+  --ds-background-surface-raised: #fff;
+  --ds-background-modal-scrim: #70739338;
+
+  /* Badge/pill backgrounds: more saturated than the plain -alpha versions above, so status
+     pills read with real color instead of a near-invisible tint (matches the reference's
+     "Promoter"/"Institutional"/"Pledge" pill treatment). */
+  --ds-background-purple-badge: #5266eb26;
+  --ds-background-teal-badge: #0d948826;
+  --ds-background-orange-badge: #c4500026;
+  --ds-background-red-badge: #d0327526;
+  --ds-background-blue-badge: #00697b26;
+  --ds-background-neutral-badge: #70739329;
+
+  /* Darkened for a more serious/precise "CFO-grade" ink, rather than a soft gray-blue. */
+  --ds-text-title: #101318;
+  --ds-text-default: #2b2d36;
+  --ds-text-secondary: #53565f;
+  --ds-text-tertiary: #6b6e78;
+  --ds-text-emphasized: #101318;
+  --ds-text-disabled: #9d9da8;
+  --ds-text-placeholder: #9d9da8;
+  --ds-text-focused: #5266eb;
+  --ds-text-error: #b0175f;
+  --ds-text-destructive: #b0175f;
+  --ds-text-warning: #a44200;
+  --ds-text-success: #036e43;
+  --ds-text-link: #465bd1;
+  --ds-text-money-in: #036e43;
+  --ds-text-money-out: #b0175f;
+  --ds-text-on-primary: #fff;
+
+  --ds-icon-default: #363644;
+  --ds-icon-primary: #5266eb;
+  --ds-icon-secondary: #70707d;
+  --ds-icon-tertiary: #9d9da8;
+  --ds-icon-success: #188554;
+  --ds-icon-error: #d03275;
+  --ds-icon-warning: #c45000;
+
+  --ds-border-default: #70739324;
+  --ds-border-emphasized: #70739338;
+  --ds-border-error: #d0327538;
+  --ds-border-input: #70739329;
+  --ds-border-focus-ring: #a7b6f8;
+
+  --ds-border-radius-small: 4px;
+  --ds-border-radius-medium: 8px;
+  --ds-border-radius-large: 12px;
+
+  --ds-shadow-sm: 0 1px 2px #0000000d, 0 0 0 1px #7073931a;
+  --ds-shadow-md: 0 4px 12px #00000014, 0 0 0 1px #7073931a;
+  --ds-shadow-lg: 0 8px 24px #0000001a, 0 0 0 1px #7073931a;
+  --ds-shadow-xl: 0 16px 48px #00000024;
+
+  /* Elevation scale (Linear-light-inspired): soft, layered shadows replacing the single flat
+     shadow used everywhere. rest = default card, raised = hover/active, floating = modals/popovers. */
+  --fd-elevation-rest: 0 1px 1px #0f172a05, 0 1px 3px #0f172a08, 0 0 0 1px #0f172a08;
+  --fd-elevation-raised: 0 2px 4px #0f172a08, 0 8px 20px #0f172a12, 0 0 0 1px #0f172a0a;
+  --fd-elevation-floating: 0 4px 8px #0f172a0a, 0 20px 48px #0f172a1f, 0 0 0 1px #0f172a0d;
+
+  /* Motion tokens */
+  --fd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fd-duration-micro: 0.12s;
+  --fd-duration-panel: 0.22s;
+
+  --fd-brand-primary: #5266eb;
+  --fd-brand-navy: #162032;
+  --fd-brand-navy-2: #1e2d44;
+  --fd-brand-teal: #0d9488;
+  --fd-brand-teal-dk: #0f766e;
+  --fd-brand-teal-lt: #ccfbf1;
+  --fd-canvas: var(--ds-background-canvas);
+  --fd-surf: var(--ds-background-surface-raised);
+  --fd-border: var(--ds-border-default);
+  --fd-border-strong: var(--ds-border-emphasized);
+  --fd-ink: var(--ds-text-emphasized);
+  --fd-ink-2: var(--ds-text-default);
+  --fd-ink-3: var(--ds-text-secondary);
+  --fd-ink-4: var(--ds-text-tertiary);
+
+  /* Urgency scale — the shared idiom for "how soon does this need attention" across
+     Compliance, Notices, Tasks and the dashboard Action Rail. Saturation intensifies
+     toward "now" so risk reads spatially, not just via a label. */
+  --fd-urgency-now: #d03275;
+  --fd-urgency-now-bg: #fbe8ed;
+  --fd-urgency-soon: #c45000;
+  --fd-urgency-soon-bg: #faeae3;
+  --fd-urgency-ok: #0d9488;
+  --fd-urgency-ok-bg: #ccfbf1;
+  --fd-urgency-later: #70707d;
+  --fd-urgency-later-bg: #f4f5f9;
+
+  /* ===== shadcn semantic tokens, mapped to Mercury ===== */
+  --background: var(--ds-background-canvas);
+  --foreground: var(--ds-text-default);
+  --card: var(--ds-background-surface-raised);
+  --card-foreground: var(--ds-text-emphasized);
+  --popover: var(--ds-background-surface-raised);
+  --popover-foreground: var(--ds-text-emphasized);
+  --primary: var(--fd-brand-primary);
+  --primary-foreground: var(--ds-text-on-primary);
+  --secondary: var(--ds-background-secondary);
+  --secondary-foreground: var(--ds-text-default);
+  --muted: var(--ds-neutral-base-100);
+  --muted-foreground: var(--ds-text-tertiary);
+  --accent: var(--ds-background-emphasized);
+  --accent-foreground: var(--ds-text-focused);
+  --destructive: var(--ds-red-magic-600);
+  --border: var(--ds-border-default);
+  --input: var(--ds-border-input);
+  --ring: var(--ds-border-focus-ring);
+  --chart-1: var(--fd-brand-primary);
+  --chart-2: var(--fd-brand-teal);
+  --chart-3: #c45000;
+  --chart-4: #d03275;
+  --chart-5: #70707d;
+  --radius: 0.5rem;
+  --sidebar: var(--fd-brand-navy);
+  --sidebar-foreground: #fff;
+  --sidebar-primary: var(--fd-brand-primary);
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: var(--fd-brand-navy-2);
+  --sidebar-accent-foreground: #fff;
+  --sidebar-border: #ffffff1a;
+  --sidebar-ring: var(--ds-border-focus-ring);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}

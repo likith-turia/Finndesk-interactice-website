@@ -1,0 +1,216 @@
+/* =============================================================
+   Finndesk globals.css
+   -------------------------------------------------------------
+   Order of operations:
+   1. Import tokens (CSS custom properties for light + dark)
+   2. Import Tailwind v4
+   3. Map tokens to Tailwind's @theme system so utilities work
+   4. Base element styles (typography, focus, selection)
+   ============================================================= */
+
+@import './tokens.css';
+@import 'tailwindcss';
+
+/* --------------------------------------------------------------
+   Tailwind v4 theme — maps our tokens to Tailwind utility classes
+   Result: bg-canvas, text-primary, border-hairline, etc. all work
+   -------------------------------------------------------------- */
+@theme {
+  /* Fonts — loaded via next/font/google in app/layout.tsx.
+     These vars are populated by the font loader; here we alias them. */
+  --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, 'SF Mono', Menlo, Monaco, monospace;
+
+  /* Colors — all reference the CSS custom properties in tokens.css
+     so Tailwind utilities respond to theme switches automatically. */
+  --color-canvas: var(--color-canvas);
+  --color-card: var(--color-card);
+  --color-subtle: var(--color-subtle);
+  --color-subtle-2: var(--color-subtle-2);
+  --color-hairline: var(--color-hairline);
+  --color-hairline-strong: var(--color-hairline-strong);
+
+  --color-primary: var(--color-text-primary);
+  --color-secondary: var(--color-text-secondary);
+  --color-tertiary: var(--color-text-tertiary);
+  --color-quaternary: var(--color-text-quaternary);
+
+  --color-cobalt: var(--color-cobalt);
+  --color-cobalt-hover: var(--color-cobalt-hover);
+  --color-cobalt-pressed: var(--color-cobalt-pressed);
+  --color-cobalt-soft: var(--color-cobalt-soft);
+
+  --color-overdue: var(--color-overdue);
+  --color-overdue-soft: var(--color-overdue-soft);
+  --color-due-soon: var(--color-due-soon);
+  --color-due-soon-soft: var(--color-due-soon-soft);
+  --color-upcoming: var(--color-upcoming);
+  --color-upcoming-soft: var(--color-upcoming-soft);
+  --color-filed: var(--color-filed);
+  --color-filed-soft: var(--color-filed-soft);
+  --color-notice: var(--color-notice);
+  --color-notice-soft: var(--color-notice-soft);
+
+  /* Radii — locked scale */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+
+  /* Shadows */
+  --shadow-dropdown: var(--shadow-dropdown);
+  --shadow-dialog: var(--shadow-dialog);
+  --shadow-toast: var(--shadow-toast);
+}
+
+/* --------------------------------------------------------------
+   Dark mode variant — enables `dark:` utilities to work with
+   our [data-theme='dark'] attribute-driven theming.
+   -------------------------------------------------------------- */
+@variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* --------------------------------------------------------------
+   Base styles
+   -------------------------------------------------------------- */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    font-feature-settings: 'cv11', 'ss01';
+    min-height: 100vh;
+  }
+
+  /* Mono font gets tabular figures + slashed zero everywhere it appears */
+  .font-mono,
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-feature-settings: 'tnum' 1, 'zero' 1, 'ss04' 1;
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  /* Selection — cobalt tint */
+  ::selection {
+    background: var(--color-selection);
+    color: var(--color-text-primary);
+  }
+
+  /* Focus — cobalt ring, accessible */
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+    border-radius: inherit;
+  }
+
+  /* Buttons get no focus outline by default (we handle it) */
+  button:focus,
+  a:focus {
+    outline: none;
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Scrollbar — subtle, warm-tinted */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-hairline-strong);
+    border-radius: 999px;
+    border: 2px solid var(--color-canvas);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-text-quaternary);
+  }
+
+  /* Prevent iOS input zoom */
+  @media (max-width: 640px) {
+    input, select, textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+/* --------------------------------------------------------------
+   Custom utility classes not fully expressible in Tailwind
+   -------------------------------------------------------------- */
+@layer utilities {
+  /* Hairline border — 1px, respects theme */
+  .border-hairline {
+    border-color: var(--color-hairline);
+  }
+  .border-hairline-strong {
+    border-color: var(--color-hairline-strong);
+  }
+
+  /* KPI number treatment — for consistency */
+  .kpi-number {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-feature-settings: 'tnum' 1, 'zero' 1;
+    letter-spacing: -0.024em;
+    line-height: 1;
+  }
+
+  /* Table header treatment */
+  .table-header {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-tertiary);
+  }
+
+  /* Eyebrow label */
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-tertiary);
+  }
+
+  /* Cobalt background but respecting theme (for soft pills) */
+  .bg-cobalt-soft {
+    background-color: var(--color-cobalt-soft);
+  }
+
+  /* Semantic soft backgrounds */
+  .bg-overdue-soft { background-color: var(--color-overdue-soft); }
+  .bg-due-soon-soft { background-color: var(--color-due-soon-soft); }
+  .bg-upcoming-soft { background-color: var(--color-upcoming-soft); }
+  .bg-filed-soft { background-color: var(--color-filed-soft); }
+  .bg-notice-soft { background-color: var(--color-notice-soft); }
+
+  /* Semantic text colors (fg on soft = higher contrast for text on soft bg) */
+  .text-overdue-fg-on-soft { color: var(--color-overdue-fg-on-soft); }
+  .text-due-soon-fg-on-soft { color: var(--color-due-soon-fg-on-soft); }
+  .text-filed-fg-on-soft { color: var(--color-filed-fg-on-soft); }
+  .text-notice-fg-on-soft { color: var(--color-notice-fg-on-soft); }
+}
