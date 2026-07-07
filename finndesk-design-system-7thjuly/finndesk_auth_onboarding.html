@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finndesk — Sign Up & Onboarding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ DESIGN TOKENS — Finndesk v2 (locked) ============ */
+:root{
+  --canvas:#FAF9F6;
+  --surface:#FFFFFF;
+  --surface-raised:#FFFFFF;
+  --border:#E8E5DF;
+  --border-strong:#D8D4CB;
+  --text:#211F1B;
+  --text-secondary:#6B685F;
+  --text-tertiary:#9C988D;
+  --accent:#2540DE;
+  --accent-hover:#1C33B8;
+  --accent-tint:#EBEEFC;
+  --accent-tint-strong:#D6DDF9;
+  --on-accent:#FFFFFF;
+
+  --terracotta:#C1502E;    /* overdue */
+  --terracotta-tint:#FBEAE4;
+  --amber:#B9822C;         /* due soon */
+  --amber-tint:#FBF1E1;
+  --slate:#6B7280;         /* upcoming */
+  --slate-tint:#EEEFF1;
+  --olive:#6E7A3D;         /* filed / done */
+  --olive-tint:#EEF1E3;
+  --violet:#7C5CBF;        /* notices */
+  --violet-tint:#F1ECFA;
+
+  --success:#3F7D4F;
+  --success-tint:#E6F0E8;
+  --error:#B3412A;
+  --error-tint:#F8E7E2;
+
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:14px;
+  --shadow-card:0 1px 2px rgba(33,31,27,0.05), 0 1px 8px rgba(33,31,27,0.04);
+  --shadow-pop:0 8px 32px rgba(33,31,27,0.14);
+  --font-ui:'Inter',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --row-h:48px;
+}
+[data-theme="dark"]{
+  --canvas:#151412;
+  --surface:#1D1B18;
+  --surface-raised:#242220;
+  --border:#332F2A;
+  --border-strong:#433E37;
+  --text:#F3F1EC;
+  --text-secondary:#B1ADA3;
+  --text-tertiary:#7C786E;
+  --accent:#5A73FF;
+  --accent-hover:#7488FF;
+  --accent-tint:#20264A;
+  --accent-tint-strong:#2A3260;
+  --on-accent:#0E1020;
+
+  --terracotta:#E08064;
+  --terracotta-tint:#3A241C;
+  --amber:#E0B15E;
+  --amber-tint:#3A2E18;
+  --slate:#9CA3AF;
+  --slate-tint:#2B2C2E;
+  --olive:#A3AF6F;
+  --olive-tint:#2C2F1E;
+  --violet:#B49DE0;
+  --violet-tint:#2C2438;
+
+  --success:#7FBF8F;
+  --success-tint:#1E2E20;
+  --error:#E08064;
+  --error-tint:#3A241C;
+  --shadow-card:0 1px 2px rgba(0,0,0,0.3), 0 1px 8px rgba(0,0,0,0.25);
+  --shadow-pop:0 8px 32px rgba(0,0,0,0.45);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:var(--font-ui);
+  background:var(--canvas);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  font-size:14px;
+  line-height:1.5;
+  transition:background .2s,color .2s;
+}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;}
+button{font-family:inherit;cursor:pointer;}
+input,select{font-family:inherit;}
+a{color:inherit;}
+
+/* ---------- top-level layout ---------- */
+.app{min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{
+  height:56px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;letter-spacing:-.01em;}
+.brand-mark{
+  width:26px;height:26px;border-radius:7px;
+  background:var(--accent);color:var(--on-accent);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;
+}
+.theme-toggle{
+  width:34px;height:34px;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:var(--surface);
+  display:flex;align-items:center;justify-content:center;color:var(--text-secondary);
+  transition:background .15s;
+}
+.theme-toggle:hover{background:var(--canvas);}
+.theme-toggle svg{width:16px;height:16px;}
+.icon-sun{display:none;}
+[data-theme="dark"] .icon-moon{display:none;}
+[data-theme="dark"] .icon-sun{display:block;}
+
+.stage{
+  flex:1;display:flex;align-items:flex-start;justify-content:center;
+  padding:40px 20px 80px;
+}
+
+/* ---------- centered auth card ---------- */
+.auth-card{
+  width:100%;max-width:420px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-card);
+  padding:36px 32px;
+  margin-top:48px;
+}
+.auth-head{margin-bottom:26px;}
+.auth-eyebrow{
+  font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:8px;
+}
+.auth-title{font-size:22px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px;}
+.auth-sub{font-size:13px;color:var(--text-secondary);}
+
+.field{margin-bottom:16px;}
+.field label{
+  display:block;font-size:12.5px;font-weight:600;color:var(--text-secondary);
+  margin-bottom:6px;
+}
+.field .req{color:var(--terracotta);}
+.field input, .field select{
+  width:100%;height:42px;padding:0 12px;
+  border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--text);font-size:13.5px;
+  outline:none;transition:border-color .15s, box-shadow .15s;
+}
+.field input:focus, .field select:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint);
+}
+.field-hint{font-size:11.5px;color:var(--text-tertiary);margin-top:5px;}
+.field-error{font-size:11.5px;color:var(--terracotta);margin-top:5px;display:none;}
+.field.has-error input{border-color:var(--terracotta);}
+.field.has-error .field-error{display:block;}
+
+.input-affix{position:relative;}
+.input-affix .prefix{
+  position:absolute;left:12px;top:0;height:42px;display:flex;align-items:center;
+  font-size:13.5px;color:var(--text-secondary);font-family:var(--font-mono);
+}
+.input-affix input{padding-left:46px;}
+
+.btn{
+  height:42px;border-radius:var(--radius-sm);border:1px solid transparent;
+  font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:0 18px;transition:background .15s,border-color .15s,color .15s,opacity .15s;
+  white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:var(--on-accent);width:100%;}
+.btn-primary:hover{background:var(--accent-hover);}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;}
+.btn-ghost{background:transparent;color:var(--text-secondary);border-color:var(--border-strong);}
+.btn-ghost:hover{background:var(--canvas);color:var(--text);}
+.btn-text{background:none;border:none;color:var(--accent);font-weight:600;font-size:13px;padding:0;height:auto;}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;}
+.btn svg{width:14px;height:14px;flex-shrink:0;}
+
+.divider-row{display:flex;align-items:center;gap:10px;margin:20px 0;}
+.divider-row .line{flex:1;height:1px;background:var(--border);}
+.divider-row span{font-size:11.5px;color:var(--text-tertiary);}
+
+.foot-link{text-align:center;margin-top:20px;font-size:12.5px;color:var(--text-secondary);}
+
+/* ---------- OTP ---------- */
+.otp-row{display:flex;gap:8px;margin-bottom:8px;}
+.otp-box{
+  width:100%;aspect-ratio:1;text-align:center;font-size:19px;font-weight:600;
+  font-family:var(--font-mono);
+  border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--text);outline:none;
+}
+.otp-box:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint);}
+.resend-row{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--text-secondary);margin-bottom:22px;}
+
+/* ---------- ONBOARDING SHELL ---------- */
+.onb-shell{
+  width:100%;max-width:980px;
+  display:grid;grid-template-columns:240px 1fr;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-card);overflow:hidden;min-height:600px;
+}
+.onb-rail{
+  background:var(--canvas);border-right:1px solid var(--border);
+  padding:28px 20px;
+}
+.onb-rail-title{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:4px;}
+.onb-rail-sub{font-size:12.5px;color:var(--text-secondary);margin-bottom:22px;}
+.step-item{
+  display:flex;align-items:flex-start;gap:10px;padding:10px 0;position:relative;
+}
+.step-item:not(:last-child)::after{
+  content:'';position:absolute;left:11px;top:32px;bottom:-6px;width:1px;background:var(--border-strong);
+}
+.step-dot{
+  width:23px;height:23px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;
+  border:1.5px solid var(--border-strong);color:var(--text-tertiary);background:var(--surface);
+  transition:all .15s;
+}
+.step-item.active .step-dot{border-color:var(--accent);color:var(--accent);background:var(--accent-tint);}
+.step-item.done .step-dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+.step-item.skipped .step-dot{border-color:var(--amber);color:var(--amber);background:var(--amber-tint);}
+.step-dot svg{width:12px;height:12px;}
+.step-label{font-size:13px;font-weight:500;color:var(--text-tertiary);padding-top:2px;}
+.step-item.active .step-label{color:var(--text);font-weight:600;}
+.step-item.done .step-label, .step-item.skipped .step-label{color:var(--text-secondary);}
+.step-tag{font-size:10px;font-weight:600;margin-left:6px;padding:1px 6px;border-radius:20px;}
+.step-item.skipped .step-tag{background:var(--amber-tint);color:var(--amber);}
+
+.onb-progress-nudge{
+  margin-top:24px;padding:12px;border-radius:var(--radius-md);background:var(--surface);border:1px solid var(--border);
+}
+.onb-progress-nudge .npct{font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;display:flex;justify-content:space-between;}
+.progress-track{height:5px;border-radius:8px;background:var(--border);overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);border-radius:8px;transition:width .3s ease;}
+
+.onb-main{padding:32px 36px;display:flex;flex-direction:column;}
+.onb-panel{display:none;flex:1;flex-direction:column;}
+.onb-panel.active{display:flex;}
+.onb-panel-head{margin-bottom:22px;}
+.onb-panel-title{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-bottom:5px;}
+.onb-panel-sub{font-size:13px;color:var(--text-secondary);}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px;}
+.form-grid .full{grid-column:1/-1;}
+
+.card-row{
+  border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;margin-bottom:12px;
+  background:var(--canvas);position:relative;
+}
+.card-row-head{display:flex;align-items:center;justify-content:between;justify-content:space-between;margin-bottom:12px;}
+.card-row-title{font-size:12.5px;font-weight:700;color:var(--text-secondary);display:flex;align-items:center;gap:7px;}
+.card-row-title .badge-num{
+  width:18px;height:18px;border-radius:5px;background:var(--accent-tint);color:var(--accent);
+  font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+.remove-row{
+  background:none;border:none;color:var(--text-tertiary);width:24px;height:24px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+}
+.remove-row:hover{background:var(--error-tint);color:var(--error);}
+.remove-row svg{width:14px;height:14px;}
+
+.freq-select{position:relative;}
+.freq-note{font-size:11px;color:var(--text-tertiary);margin-top:5px;}
+
+.add-more-row{display:flex;gap:10px;margin:6px 0 18px;flex-wrap:wrap;}
+
+.bulk-box{
+  border:1px dashed var(--border-strong);border-radius:var(--radius-md);
+  padding:16px;display:flex;align-items:center;gap:12px;background:var(--canvas);margin-bottom:18px;
+}
+.bulk-box .bicon{
+  width:36px;height:36px;border-radius:8px;background:var(--accent-tint);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.bulk-box .bicon svg{width:17px;height:17px;}
+.bulk-box .btxt{flex:1;}
+.bulk-box .btxt .bt-title{font-size:12.5px;font-weight:600;margin-bottom:2px;}
+.bulk-box .btxt .bt-sub{font-size:11.5px;color:var(--text-secondary);}
+
+.onb-footer{
+  margin-top:auto;padding-top:22px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.onb-footer-left{display:flex;gap:8px;}
+.onb-footer-right{display:flex;gap:10px;}
+
+/* role invite rows */
+.invite-row{display:grid;grid-template-columns:1.6fr 1fr auto auto;gap:10px;align-items:center;margin-bottom:10px;}
+.invite-row select{height:38px;}
+.toggle-mini{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-secondary);white-space:nowrap;}
+.switch{position:relative;width:32px;height:18px;flex-shrink:0;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{
+  position:absolute;inset:0;background:var(--border-strong);border-radius:20px;transition:.15s;cursor:pointer;
+}
+.slider::before{
+  content:'';position:absolute;width:14px;height:14px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.15s;
+}
+.switch input:checked + .slider{background:var(--accent);}
+.switch input:checked + .slider::before{transform:translateX(14px);}
+.switch input:disabled + .slider{opacity:.4;cursor:not-allowed;}
+
+/* modal (bulk upload) */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(20,18,15,.4);z-index:2000;display:none;
+  align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  width:100%;max-width:560px;background:var(--surface);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-pop);border:1px solid var(--border);padding:26px;
+  max-height:86vh;overflow-y:auto;
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.modal-head h3{font-size:16px;font-weight:700;}
+.modal-close{background:none;border:none;color:var(--text-tertiary);width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--canvas);}
+.modal-close svg{width:15px;height:15px;}
+
+.upload-drop{
+  border:1.5px dashed var(--border-strong);border-radius:var(--radius-md);padding:28px;text-align:center;
+  color:var(--text-secondary);margin-bottom:16px;font-size:12.5px;
+}
+.upload-drop svg{width:26px;height:26px;color:var(--text-tertiary);margin-bottom:8px;}
+
+.preview-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:16px;}
+.preview-table th{
+  text-align:left;padding:8px 10px;background:var(--canvas);color:var(--text-secondary);
+  font-weight:600;border-bottom:1px solid var(--border);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;
+}
+.preview-table td{padding:8px 10px;border-bottom:1px solid var(--border);}
+.preview-table td.mono{font-family:var(--font-mono);}
+
+/* status chip */
+.chip{
+  display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+  padding:3px 9px;border-radius:20px;
+}
+.chip-ok{background:var(--success-tint);color:var(--success);}
+.chip-warn{background:var(--amber-tint);color:var(--amber);}
+
+/* toast */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--text);color:var(--canvas);padding:11px 20px;border-radius:var(--radius-md);
+  font-size:13px;font-weight:500;box-shadow:var(--shadow-pop);opacity:0;pointer-events:none;
+  transition:all .25s ease;z-index:3000;display:flex;align-items:center;gap:8px;
+}
+[data-theme="dark"] .toast{background:var(--surface-raised);color:var(--text);border:1px solid var(--border);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast svg{width:15px;height:15px;color:var(--olive);flex-shrink:0;}
+
+/* completion */
+.complete-wrap{text-align:center;padding:40px 20px;}
+.complete-icon{
+  width:56px;height:56px;border-radius:50%;background:var(--olive-tint);color:var(--olive);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 18px;
+}
+.complete-icon svg{width:26px;height:26px;}
+.complete-title{font-size:20px;font-weight:700;margin-bottom:8px;}
+.complete-sub{font-size:13.5px;color:var(--text-secondary);max-width:380px;margin:0 auto 24px;line-height:1.6;}
+.complete-summary{
+  text-align:left;max-width:360px;margin:0 auto 28px;border:1px solid var(--border);border-radius:var(--radius-md);
+  overflow:hidden;
+}
+.complete-summary-row{
+  display:flex;align-items:center;justify-content:space-between;padding:11px 14px;font-size:12.5px;
+  border-bottom:1px solid var(--border);
+}
+.complete-summary-row:last-child{border-bottom:none;}
+.complete-summary-row .lbl{color:var(--text-secondary);}
+
+/* dashboard stub */
+.dash-stub{
+  width:100%;max-width:980px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-card);padding:60px 40px;text-align:center;color:var(--text-secondary);
+}
+.dash-stub svg{width:32px;height:32px;color:var(--text-tertiary);margin-bottom:14px;}
+.dash-stub h3{font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px;}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:1023px){
+  .onb-shell{grid-template-columns:1fr;max-width:640px;}
+  .onb-rail{
+    border-right:none;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:18px;padding:16px 20px;overflow-x:auto;
+  }
+  .onb-rail-title,.onb-rail-sub,.onb-progress-nudge{display:none;}
+  .step-item{flex-direction:column;align-items:center;gap:4px;padding:0;flex-shrink:0;}
+  .step-item:not(:last-child)::after{display:none;}
+  .step-label{font-size:10.5px;white-space:nowrap;}
+  .step-tag{display:none;}
+  .onb-main{padding:24px 20px;}
+}
+@media (max-width:639px){
+  .stage{padding:20px 12px 60px;}
+  .auth-card{padding:26px 20px;margin-top:16px;}
+  .form-grid{grid-template-columns:1fr;}
+  .invite-row{grid-template-columns:1fr;gap:8px;}
+  .onb-footer{flex-wrap:wrap;gap:10px;}
+  .onb-footer-left,.onb-footer-right{width:100%;}
+  .onb-footer-right{flex-direction:column-reverse;}
+  .onb-footer-right .btn{width:100%;}
+  .otp-box{font-size:16px;}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="brand-mark">F</span>Finndesk</div>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </div>
+
+  <div class="stage">
+
+    <!-- ============ SCREEN 1 — SIGNUP ============ -->
+    <div id="screen-signup" class="auth-card">
+      <div class="auth-head">
+        <div class="auth-eyebrow">Get started</div>
+        <div class="auth-title">Create your Finndesk account</div>
+        <div class="auth-sub">Compliance and equity management for your company, built for India.</div>
+      </div>
+
+      <div class="field">
+        <label>Company name <span class="req">*</span></label>
+        <input type="text" id="su-company" placeholder="e.g. Turiabooks Technologies Pvt Ltd">
+      </div>
+      <div class="field">
+        <label>Company email <span class="req">*</span></label>
+        <input type="email" id="su-email" placeholder="you@company.com">
+        <div class="field-error">Enter a valid company email</div>
+      </div>
+      <div class="field">
+        <label>Phone number <span class="req">*</span></label>
+        <div class="input-affix">
+          <span class="prefix">+91</span>
+          <input type="tel" id="su-phone" placeholder="98765 43210" maxlength="10">
+        </div>
+        <div class="field-hint">We'll send a one-time code to your email to verify — no password needed.</div>
+      </div>
+
+      <button class="btn btn-primary" onclick="goToOtp()">Send OTP</button>
+      <div class="foot-link">Already have an account? <a href="#" class="btn-text" style="display:inline">Log in</a></div>
+    </div>
+
+    <!-- ============ SCREEN 2 — OTP ============ -->
+    <div id="screen-otp" class="auth-card" style="display:none;">
+      <div class="auth-head">
+        <div class="auth-eyebrow">Verify it's you</div>
+        <div class="auth-title">Enter the code we sent</div>
+        <div class="auth-sub">A 6-digit code was sent to <strong id="otp-email-display" class="mono" style="font-weight:600;">you@company.com</strong></div>
+      </div>
+
+      <div class="otp-row">
+        <input class="otp-box mono" maxlength="1" inputmode="numeric">
+        <input class="otp-box mono" maxlength="1" inputmode="numeric">
+        <input class="otp-box mono" maxlength="1" inputmode="numeric">
+        <input class="otp-box mono" maxlength="1" inputmode="numeric">
+        <input class="otp-box mono" maxlength="1" inputmode="numeric">
+        <input class="otp-box mono" maxlength="1" inputmode="numeric">
+      </div>
+      <div class="resend-row">
+        <span>Didn't get it?</span>
+        <a href="#" class="btn-text" onclick="showToast('OTP resent');return false;">Resend code</a>
+      </div>
+
+      <button class="btn btn-primary" onclick="goToOnboarding()">Verify &amp; create account</button>
+      <div class="foot-link"><a href="#" class="btn-text" style="display:inline" onclick="backToSignup();return false;">← Back</a></div>
+    </div>
+
+    <!-- ============ SCREEN 3 — ONBOARDING ============ -->
+    <div id="screen-onboarding" class="onb-shell" style="display:none;">
+
+      <div class="onb-rail">
+        <div class="onb-rail-title">Onboarding</div>
+        <div class="onb-rail-sub">You can skip any step and finish later from Settings.</div>
+
+        <div class="step-item active" data-step="1" id="rail-1">
+          <div class="step-dot">1</div>
+          <div class="step-label">Add entity</div>
+        </div>
+        <div class="step-item" data-step="2" id="rail-2">
+          <div class="step-dot">2</div>
+          <div class="step-label">GSTIN(s)</div>
+        </div>
+        <div class="step-item" data-step="3" id="rail-3">
+          <div class="step-dot">3</div>
+          <div class="step-label">PAN (Income Tax)</div>
+        </div>
+        <div class="step-item" data-step="4" id="rail-4">
+          <div class="step-dot">4</div>
+          <div class="step-label">TAN (TDS)</div>
+        </div>
+        <div class="step-item" data-step="5" id="rail-5">
+          <div class="step-dot">5</div>
+          <div class="step-label">Invite your team</div>
+        </div>
+
+        <div class="onb-progress-nudge">
+          <div class="npct"><span>Credentials added</span><span id="progress-count">0 of 3</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="onb-main">
+
+        <!-- STEP 1 : ENTITY -->
+        <div class="onb-panel active" data-panel="1">
+          <div class="onb-panel-head">
+            <div class="onb-panel-title">Add your first entity</div>
+            <div class="onb-panel-sub">This is the legal company GSTINs, PAN and TAN will sit under. You can add more entities later from Settings.</div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field full">
+              <label>Entity name <span class="req">*</span></label>
+              <input type="text" placeholder="e.g. Turiabooks Technologies Private Limited" value="">
+            </div>
+            <div class="field">
+              <label>Entity type <span class="req">*</span></label>
+              <select>
+                <option>Private Limited Company</option>
+                <option>Public Limited Company</option>
+                <option>LLP</option>
+                <option>Partnership</option>
+                <option>Sole Proprietorship</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>CIN</label>
+              <input type="text" class="mono" placeholder="U74999DL2015PTC123456">
+            </div>
+            <div class="field">
+              <label>State <span class="req">*</span></label>
+              <select>
+                <option>Karnataka</option><option>Maharashtra</option><option>Delhi</option><option>Tamil Nadu</option><option>Gujarat</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Registered address</label>
+              <input type="text" placeholder="Building, street, city">
+            </div>
+          </div>
+
+          <div class="onb-footer">
+            <div class="onb-footer-left">
+              <button class="btn btn-ghost btn-sm" onclick="skipStep(1)">Skip for now</button>
+            </div>
+            <div class="onb-footer-right">
+              <button class="btn btn-primary" onclick="completeStep(1)">Save &amp; continue</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2 : GSTIN -->
+        <div class="onb-panel" data-panel="2">
+          <div class="onb-panel-head">
+            <div class="onb-panel-title">Add GSTIN(s)</div>
+            <div class="onb-panel-sub">Add as many GSTINs as this entity holds — one per state of registration. Each has its own login and sync schedule.</div>
+          </div>
+
+          <div class="bulk-box">
+            <div class="bicon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div class="btxt">
+              <div class="bt-title">Have several GSTINs? Upload them in bulk instead</div>
+              <div class="bt-sub">Download a sample sheet, fill it in, and upload — faster than adding one by one.</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="openBulk()">Bulk upload</button>
+          </div>
+
+          <div id="gstin-list"></div>
+
+          <div class="add-more-row">
+            <button class="btn btn-ghost btn-sm" onclick="addGstinRow()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add another GSTIN
+            </button>
+          </div>
+
+          <div class="onb-footer">
+            <div class="onb-footer-left">
+              <button class="btn btn-ghost btn-sm" onclick="goStep(1)">← Back</button>
+              <button class="btn btn-ghost btn-sm" onclick="skipStep(2)">Skip for now</button>
+            </div>
+            <div class="onb-footer-right">
+              <button class="btn btn-primary" onclick="completeStep(2)">Save &amp; continue</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3 : PAN -->
+        <div class="onb-panel" data-panel="3">
+          <div class="onb-panel-head">
+            <div class="onb-panel-title">Add PAN — for Income Tax tracking</div>
+            <div class="onb-panel-sub">One PAN per entity. Used to track Income Tax filings and notices.</div>
+          </div>
+
+          <div class="card-row">
+            <div class="card-row-head">
+              <div class="card-row-title"><span class="badge-num">P</span>Income Tax portal login</div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>PAN <span class="req">*</span></label>
+                <input type="text" class="mono" placeholder="AABCT1234M" style="text-transform:uppercase;">
+              </div>
+              <div class="field">
+                <label>Sync frequency</label>
+                <select>
+                  <option>Once a day</option>
+                  <option selected>Once every 3 days</option>
+                  <option>Once every 5 days</option>
+                  <option>Once every 10 days</option>
+                  <option>Once every 15 days</option>
+                  <option>Once every 20 days</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Portal username <span class="req">*</span></label>
+                <input type="text" placeholder="e-filing portal user ID">
+              </div>
+              <div class="field">
+                <label>Portal password <span class="req">*</span></label>
+                <input type="password" placeholder="••••••••">
+              </div>
+            </div>
+            <div class="freq-note">This drives both the Compliance Calendar and Notice Tracker for Income Tax.</div>
+          </div>
+
+          <div class="onb-footer">
+            <div class="onb-footer-left">
+              <button class="btn btn-ghost btn-sm" onclick="goStep(2)">← Back</button>
+              <button class="btn btn-ghost btn-sm" onclick="skipStep(3)">Skip for now</button>
+            </div>
+            <div class="onb-footer-right">
+              <button class="btn btn-primary" onclick="completeStep(3)">Save &amp; continue</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4 : TAN -->
+        <div class="onb-panel" data-panel="4">
+          <div class="onb-panel-head">
+            <div class="onb-panel-title">Add TAN — for TDS tracking</div>
+            <div class="onb-panel-sub">One TAN per entity. Used to track TDS filings and notices.</div>
+          </div>
+
+          <div class="card-row">
+            <div class="card-row-head">
+              <div class="card-row-title"><span class="badge-num">T</span>TRACES / TDS portal login</div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>TAN <span class="req">*</span></label>
+                <input type="text" class="mono" placeholder="BLRA12345A" style="text-transform:uppercase;">
+              </div>
+              <div class="field">
+                <label>Sync frequency</label>
+                <select>
+                  <option>Once a day</option>
+                  <option selected>Once every 3 days</option>
+                  <option>Once every 5 days</option>
+                  <option>Once every 10 days</option>
+                  <option>Once every 15 days</option>
+                  <option>Once every 20 days</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Portal username <span class="req">*</span></label>
+                <input type="text" placeholder="TRACES user ID">
+              </div>
+              <div class="field">
+                <label>Portal password <span class="req">*</span></label>
+                <input type="password" placeholder="••••••••">
+              </div>
+            </div>
+            <div class="freq-note">This drives both the Compliance Calendar and Notice Tracker for TDS.</div>
+          </div>
+
+          <div class="onb-footer">
+            <div class="onb-footer-left">
+              <button class="btn btn-ghost btn-sm" onclick="goStep(3)">← Back</button>
+              <button class="btn btn-ghost btn-sm" onclick="skipStep(4)">Skip for now</button>
+            </div>
+            <div class="onb-footer-right">
+              <button class="btn btn-primary" onclick="completeStep(4)">Save &amp; continue</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5 : INVITE USERS -->
+        <div class="onb-panel" data-panel="5">
+          <div class="onb-panel-head">
+            <div class="onb-panel-title">Invite your team</div>
+            <div class="onb-panel-sub">Add colleagues now, or skip and invite them later from User Management.</div>
+          </div>
+
+          <div id="invite-list">
+            <div class="invite-row">
+              <input type="email" placeholder="colleague@company.com">
+              <select onchange="toggleCapAccess(this)">
+                <option value="admin">Admin</option>
+                <option value="member" selected>Member</option>
+              </select>
+              <label class="toggle-mini"><span class="switch"><input type="checkbox"><span class="slider"></span></span>Cap Table &amp; ESOP</label>
+              <button class="remove-row" onclick="this.closest('.invite-row').remove()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="add-more-row">
+            <button class="btn btn-ghost btn-sm" onclick="addInviteRow()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add another
+            </button>
+          </div>
+          <div class="field-hint" style="margin-bottom:8px;">Admins see everything, including Settings and credentials. Members see Notices, Filings, Licenses, DSC and Tasks by default — toggle Cap Table &amp; ESOP access per person. Password Vault is Admin-only.</div>
+
+          <div class="onb-footer">
+            <div class="onb-footer-left">
+              <button class="btn btn-ghost btn-sm" onclick="goStep(4)">← Back</button>
+              <button class="btn btn-ghost btn-sm" onclick="skipStep(5)">Skip for now</button>
+            </div>
+            <div class="onb-footer-right">
+              <button class="btn btn-primary" onclick="finishOnboarding()">Finish setup</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============ SCREEN 4 — COMPLETE ============ -->
+    <div id="screen-complete" class="auth-card" style="max-width:460px;display:none;">
+      <div class="complete-wrap">
+        <div class="complete-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="complete-title">You're all set</div>
+        <div class="complete-sub">Here's what's configured. Anything you skipped can be finished anytime from Settings.</div>
+
+        <div class="complete-summary" id="complete-summary"></div>
+
+        <button class="btn btn-primary" style="max-width:260px;margin:0 auto;" onclick="goToDashboard()">Go to dashboard</button>
+      </div>
+    </div>
+
+    <!-- ============ SCREEN 5 — DASHBOARD STUB ============ -->
+    <div id="screen-dashboard" class="dash-stub" style="display:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <h3>Dashboard</h3>
+      <div>Cross-entity summary — Notices, Filings, Tasks, DSC/License expiries. Built separately per PRD §8.9.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BULK UPLOAD MODAL -->
+<div class="modal-overlay" id="bulk-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Bulk upload GSTINs</h3>
+      <button class="modal-close" onclick="closeBulk()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div id="bulk-step-1">
+      <div class="field-hint" style="margin-bottom:14px;">Download the sample sheet, add your GSTINs, then upload it below. Portal usernames/passwords are added manually per row after import.</div>
+      <button class="btn btn-ghost btn-sm" style="margin-bottom:16px;" onclick="showToast('Sample_GSTIN_Template.xlsx downloaded')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download sample template
+      </button>
+      <div class="upload-drop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <div>Drag and drop your filled sheet here, or</div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="mockUploadPreview()">Browse file</button>
+      </div>
+    </div>
+
+    <div id="bulk-step-2" style="display:none;">
+      <div class="field-hint" style="margin-bottom:12px;">Found 3 GSTINs in <strong>Sample_GSTIN_Template.xlsx</strong>. Review before confirming.</div>
+      <table class="preview-table">
+        <thead><tr><th>GSTIN</th><th>State</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">29AAICT1443M1ZX</td><td>Karnataka</td><td><span class="chip chip-ok">Valid</span></td></tr>
+          <tr><td class="mono">27AAICT1443M2ZY</td><td>Maharashtra</td><td><span class="chip chip-ok">Valid</span></td></tr>
+          <tr><td class="mono">07AAICT1443M3ZZ</td><td>Delhi</td><td><span class="chip chip-warn">Check format</span></td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="closeBulk()">Cancel</button>
+        <button class="btn btn-primary btn-sm" style="width:auto;" onclick="confirmBulkImport()">Import 3 GSTINs</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toast-msg">Done</span>
+</div>
+
+<script>
+/* ---------- theme ---------- */
+function toggleTheme(){
+  const html=document.documentElement;
+  const next = html.getAttribute('data-theme')==='dark' ? 'light':'dark';
+  html.setAttribute('data-theme', next);
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ---------- screen nav ---------- */
+function show(id){
+  ['screen-signup','screen-otp','screen-onboarding','screen-complete','screen-dashboard'].forEach(s=>{
+    document.getElementById(s).style.display = (s===id) ? '' : 'none';
+  });
+}
+function goToOtp(){
+  const email=document.getElementById('su-email').value || 'you@company.com';
+  document.getElementById('otp-email-display').textContent = email;
+  show('screen-otp');
+  document.querySelector('.otp-box').focus();
+}
+function backToSignup(){ show('screen-signup'); }
+
+/* otp auto-advance */
+document.addEventListener('input', function(e){
+  if(e.target.classList.contains('otp-box')){
+    if(e.target.value.length===1){
+      const boxes=[...document.querySelectorAll('.otp-box')];
+      const idx=boxes.indexOf(e.target);
+      if(idx<boxes.length-1) boxes[idx+1].focus();
+    }
+  }
+});
+
+/* ---------- onboarding state ---------- */
+const stepState = {1:'active',2:'pending',3:'pending',4:'pending',5:'pending'};
+const credentialSteps = [2,3,4]; // GSTIN, PAN, TAN count toward "credentials added"
+let credentialsDone = 0;
+
+function goToOnboarding(){
+  show('screen-onboarding');
+  addGstinRow(); // seed first GSTIN row
+  updateProgress();
+}
+
+function goStep(n){
+  document.querySelectorAll('.onb-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelector('.onb-panel[data-panel="'+n+'"]').classList.add('active');
+  document.querySelectorAll('.step-item').forEach(s=>s.classList.remove('active'));
+  const rail = document.getElementById('rail-'+n);
+  if(!rail.classList.contains('done') && !rail.classList.contains('skipped')) rail.classList.add('active');
+}
+
+function markRail(n, state){
+  const rail=document.getElementById('rail-'+n);
+  rail.classList.remove('active','done','skipped');
+  rail.classList.add(state);
+  const dot=rail.querySelector('.step-dot');
+  if(state==='done'){
+    dot.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  } else if(state==='skipped'){
+    dot.textContent=n;
+    if(!rail.querySelector('.step-tag')){
+      const tag=document.createElement('span');
+      tag.className='step-tag'; tag.textContent='Skipped';
+      rail.querySelector('.step-label').appendChild(tag);
+    }
+  } else {
+    dot.textContent=n;
+  }
+}
+
+function completeStep(n){
+  if(credentialSteps.includes(n)) bumpCredential();
+  markRail(n,'done');
+  advance(n);
+}
+function skipStep(n){
+  markRail(n,'skipped');
+  advance(n);
+}
+function advance(n){
+  if(n<5){ goStep(n+1); }
+  else { finishOnboarding(); }
+}
+function bumpCredential(){
+  credentialsDone = Math.min(credentialsDone+1,3);
+  updateProgress();
+}
+function updateProgress(){
+  document.getElementById('progress-count').textContent = credentialsDone+' of 3';
+  document.getElementById('progress-fill').style.width = (credentialsDone/3*100)+'%';
+}
+
+/* ---------- GSTIN repeatable rows ---------- */
+let gstinCount=0;
+function addGstinRow(){
+  gstinCount++;
+  const n=gstinCount;
+  const wrap=document.createElement('div');
+  wrap.className='card-row';
+  wrap.id='gstin-row-'+n;
+  wrap.innerHTML = `
+    <div class="card-row-head">
+      <div class="card-row-title"><span class="badge-num">${n}</span>GSTIN ${n}</div>
+      ${n>1? `<button class="remove-row" onclick="document.getElementById('gstin-row-${n}').remove()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>` : ''}
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>GSTIN <span class="req">*</span></label>
+        <input type="text" class="mono" placeholder="29AAICT1443M1ZX" style="text-transform:uppercase;">
+      </div>
+      <div class="field">
+        <label>Sync frequency</label>
+        <select>
+          <option>Once a day</option>
+          <option selected>Once every 3 days</option>
+          <option>Once every 5 days</option>
+          <option>Once every 10 days</option>
+          <option>Once every 15 days</option>
+          <option>Once every 20 days</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Portal username <span class="req">*</span></label>
+        <input type="text" placeholder="GST portal user ID">
+      </div>
+      <div class="field">
+        <label>Portal password <span class="req">*</span></label>
+        <input type="password" placeholder="••••••••">
+      </div>
+    </div>
+    <div class="freq-note">Drives Compliance Calendar and Notice Tracker for this GSTIN.</div>
+  `;
+  document.getElementById('gstin-list').appendChild(wrap);
+}
+
+/* ---------- invite rows ---------- */
+function addInviteRow(){
+  const wrap=document.createElement('div');
+  wrap.className='invite-row';
+  wrap.innerHTML=`
+    <input type="email" placeholder="colleague@company.com">
+    <select onchange="toggleCapAccess(this)">
+      <option value="admin">Admin</option>
+      <option value="member" selected>Member</option>
+    </select>
+    <label class="toggle-mini"><span class="switch"><input type="checkbox"><span class="slider"></span></span>Cap Table &amp; ESOP</label>
+    <button class="remove-row" onclick="this.closest('.invite-row').remove()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>`;
+  document.getElementById('invite-list').appendChild(wrap);
+}
+function toggleCapAccess(sel){
+  const row=sel.closest('.invite-row');
+  const chk=row.querySelector('.switch input');
+  if(sel.value==='admin'){
+    chk.checked=true; chk.disabled=true;
+  } else {
+    chk.disabled=false; chk.checked=false;
+  }
+}
+
+/* ---------- bulk upload modal ---------- */
+function openBulk(){
+  document.getElementById('bulk-modal').classList.add('open');
+  document.getElementById('bulk-step-1').style.display='';
+  document.getElementById('bulk-step-2').style.display='none';
+}
+function closeBulk(){ document.getElementById('bulk-modal').classList.remove('open'); }
+function mockUploadPreview(){
+  document.getElementById('bulk-step-1').style.display='none';
+  document.getElementById('bulk-step-2').style.display='';
+}
+function confirmBulkImport(){
+  closeBulk();
+  showToast('3 GSTINs imported — add portal logins below');
+  addGstinRow(); addGstinRow(); addGstinRow();
+  bumpCredential();
+}
+
+/* ---------- finish ---------- */
+function finishOnboarding(){
+  const summary = document.getElementById('complete-summary');
+  const rows = [1,2,3,4,5].map(n=>{
+    const rail=document.getElementById('rail-'+n);
+    const label = rail.querySelector('.step-label').firstChild.textContent.trim();
+    const status = rail.classList.contains('done') ? '<span class="chip chip-ok">Added</span>'
+                  : rail.classList.contains('skipped') ? '<span class="chip chip-warn">Skipped</span>'
+                  : '<span class="chip chip-warn">Skipped</span>';
+    return `<div class="complete-summary-row"><span class="lbl">${label}</span>${status}</div>`;
+  }).join('');
+  summary.innerHTML = rows;
+  show('screen-complete');
+}
+function goToDashboard(){ show('screen-dashboard'); }
+</script>
+</body>
+</html>

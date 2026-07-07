@@ -36,6 +36,7 @@ These override all other instincts. Break any of them and you break the system.
 8. **Numbers use `font-feature-settings: "tnum" 1, "zero" 1`.** Slashed zero. Tabular figures. Always. This is set globally on `.font-mono` in globals.css — just use `font-mono` on numeric spans.
 9. **Both themes must work.** Every screen you build must render correctly in `data-theme="light"` and `data-theme="dark"`. Test both before considering the task done.
 10. **shadcn/ui is the component base.** You style shadcn primitives (Card, Table, Button, Badge, Dialog, DropdownMenu, Tabs, Input, Select, Sheet, Tooltip, Popover, Toast) with the tokens in this system. Do not invent custom components when a shadcn primitive exists. See §9.
+11. **Every screen ships at three breakpoints — desktop, tablet, mobile.** This is not a phase 2 cleanup pass; a screen is not done until it works at 1440px, 834px, and 390px. The icon rail hides below 1024px in favor of a hamburger + drawer nav. Every data table has a mobile card-list rendering — no horizontal scroll, no truncated columns. See `reference/16-responsive-patterns.md` for the full spec — read it before building any screen.
 
 ---
 
@@ -62,6 +63,7 @@ Load files progressively. Do not load everything upfront.
 | Build a screen I haven't seen | `reference/13-screens-inventory.md` |
 | Build any form / drawer with fields | `reference/14-form-patterns.tsx` |
 | Set up Next.js 16 correctly (layouts, hydration, client boundaries) | `reference/15-nextjs-conventions.md` |
+| Make a screen responsive (mobile/tablet/desktop) | `reference/16-responsive-patterns.md` — read before building ANY screen |
 | Check my work before delivery | `QUALITY_CHECKLIST.md` (in root) |
 | Understand the handoff from a human perspective | `HANDOFF_TO_CLAUDE_CODE.md` (in root) |
 
@@ -267,7 +269,9 @@ See `reference/12-icon-rail.tsx`.
 - Modules in order: Dashboard, Compliance, GSTIN, Cap Table, Calendar, Tasks | Notices, DSC, Vault, Licenses
 
 ### Main content area
-- `max-w-[1280px]`, centered with `mx-auto`, `px-8 py-8`
+- Width is responsive, not a fixed pixel value: `w-[min(94vw,1600px)]` for data-dense screens (dashboards, tables), centered with `mx-auto`. A hard `max-w-[1280px]` leaves dead margin on wide monitors — don't use it. Reading/form screens (settings, filing detail) cap narrower, around `max-w-[840px]`, since text shouldn't stretch that wide.
+- Padding scales down at smaller breakpoints: `px-8 py-8` desktop, `px-5 py-5` tablet, `px-4 py-4` mobile (`lg:px-8 lg:py-8 sm:px-5 sm:py-5 px-4 py-4` in Tailwind, applied mobile-first)
+- Table columns inside that container use `fr` units for name/description columns so the row itself fills the wider space, not just the outer container — fixed-format columns (GSTIN, dates, amounts) stay pinned to a sane width since stretching them adds nothing. See `reference/16-responsive-patterns.md` §"Pattern 2" for the mobile card conversion of the same table.
 - Page header: title (24px, 500) + optional description (13px, tertiary)
 - Sections separated by `space-y-8`
 - Screens that need more width (cap table transaction detail) can go to `max-w-[1440px]`

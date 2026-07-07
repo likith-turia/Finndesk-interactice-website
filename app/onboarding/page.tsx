@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Field } from '@/components/form-field';
-import { useDirectoryStore } from '@/store/directory-store';
-import type { Entity } from '@/data/entities';
-import type { Credential, CredentialType, SyncFrequencyDays } from '@/data/credentials';
-import type { User } from '@/data/users';
+import { useDirectoryStore } from '@/lib/store';
+import type { Entity, Credential, CredentialType, SyncFrequencyDays, User } from '@/lib/schemas';
+import { stateFromGstin } from '@/constants/gst';
+import { SYNC_OPTIONS } from '@/constants/sync';
 import { toast } from 'sonner';
 
 const STEPS = ['entity', 'gstin', 'pan', 'tan', 'invite', 'done'] as const;
@@ -23,22 +23,6 @@ const STEP_LABELS: Record<Step, string> = {
   invite: 'Invite team',
   done: 'Done',
 };
-
-const SYNC_OPTIONS: SyncFrequencyDays[] = [1, 3, 5, 10, 15, 20];
-
-const STATE_CODES: Record<string, string> = {
-  '01': 'Jammu & Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh',
-  '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh',
-  '10': 'Bihar', '19': 'West Bengal', '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh',
-  '24': 'Gujarat', '27': 'Maharashtra', '29': 'Karnataka', '32': 'Kerala', '33': 'Tamil Nadu',
-  '36': 'Telangana', '37': 'Andhra Pradesh',
-};
-
-function stateFromGstin(gstin: string): { state: string; stateCode: string } | null {
-  const code = gstin.slice(0, 2);
-  const state = STATE_CODES[code];
-  return state ? { state, stateCode: code } : null;
-}
 
 type GstinDraft = { id: string; gstin: string; state: string; stateCode: string; username: string; password: string; syncFrequencyDays: SyncFrequencyDays };
 type CredDraft = { identifierValue: string; username: string; password: string; syncFrequencyDays: SyncFrequencyDays };
@@ -106,9 +90,7 @@ function StepRailItem({
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const addEntity = useDirectoryStore((s) => s.addEntity);
-  const addCredentials = useDirectoryStore((s) => s.addCredentials);
-  const inviteUser = useDirectoryStore((s) => s.inviteUser);
+  const { addEntity, addCredentials, inviteUser } = useDirectoryStore();
 
   const [stepIndex, setStepIndex] = React.useState(0);
   const step = STEPS[stepIndex];

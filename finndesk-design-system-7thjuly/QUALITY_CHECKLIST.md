@@ -127,6 +127,19 @@ Use this as a self-audit. If you can't confidently check an item, you haven't ve
 
 ---
 
+## Responsive — desktop, tablet, mobile (all three, every screen)
+
+- [ ] Screen tested at 1440px (desktop): rail visible, full chrome, grid table.
+- [ ] Screen tested at 834px (tablet): rail hidden, hamburger visible top-left, drawer nav opens/closes cleanly with backdrop, KPI grid drops to 2 columns.
+- [ ] Screen tested at 390px (mobile): every data table renders as a stacked card list, NOT a horizontally-scrolling grid and NOT truncated columns.
+- [ ] Content container uses `w-[min(94vw,1600px)]` or similar responsive width — never a hard `max-w-[1280px]` that leaves dead margin on wide monitors.
+- [ ] No page-level horizontal scroll at any width (internal scroll within a filter-chip row is fine).
+- [ ] Search collapses to icon-only below 640px and opens a full-screen overlay on tap — not a cramped inline input.
+- [ ] Sheets/drawers go full-width below 640px; dialogs become bottom sheets below 640px instead of staying centered.
+- [ ] All tap targets are ≥40×40px on mobile — check rail-equivalent drawer items, icon buttons, and card row taps.
+- [ ] Body scroll locks while the mobile nav drawer or mobile search overlay is open.
+- [ ] KPI numbers shrink at mobile width (`text-[22px] sm:text-[28px] lg:text-[36px]`) — a 36px mono number does not fit a 2-column mobile KPI card.
+
 ## Accessibility
 
 - [ ] Every button and link has an accessible name (visible text, aria-label, or wrapping label).

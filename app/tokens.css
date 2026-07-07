@@ -1,0 +1,134 @@
+/* =============================================================
+   Finndesk Design Tokens
+   -------------------------------------------------------------
+   Single source of truth for all design tokens.
+   Import this file first in your globals.css.
+   Never hardcode hex values in components — always reference
+   these tokens via Tailwind utilities (bg-canvas, text-primary)
+   or directly (var(--color-canvas)).
+   ============================================================= */
+
+/* --------------------------------------------------------------
+   LIGHT THEME (default)
+   -------------------------------------------------------------- */
+:root,
+[data-theme='light'] {
+  /* Canvas / surfaces */
+  --color-canvas: #FAF9F6;              /* Page background — warm paper. NEVER #FFFFFF. */
+  --color-card: #FFFFFF;                /* Surface on which content sits */
+  --color-subtle: #F4F2EC;              /* Hover fills, secondary surfaces, table headers */
+  --color-subtle-2: #EFECE4;            /* Deeper subtle for pressed states, code blocks */
+  --color-hairline: #ECE9E1;            /* Default 1px borders and dividers */
+  --color-hairline-strong: #DFDBD0;     /* Emphasized borders — drawer edge, dialog border */
+
+  /* Text ladder — 4 levels, all warm-tinted */
+  --color-text-primary: #1B1A17;        /* Headings, primary data, active states */
+  --color-text-secondary: #55534D;      /* Body copy, entity names, most cell content */
+  --color-text-tertiary: #8A8880;       /* Labels, timestamps, meta, table headers */
+  --color-text-quaternary: #B8B5AB;     /* Separators (·), placeholders, disabled */
+
+  /* Cobalt — the single brand accent */
+  --color-cobalt: #2540DE;              /* Primary buttons, focus rings, active states */
+  --color-cobalt-hover: #1D33C7;        /* Button hover */
+  --color-cobalt-pressed: #1727A8;      /* Button pressed */
+  --color-cobalt-soft: rgba(37, 64, 222, 0.08);      /* Selected row, active nav pill bg */
+  --color-cobalt-soft-hover: rgba(37, 64, 222, 0.12);
+  --color-cobalt-fg-on-soft: #1D33C7;   /* Text/icon color when on soft cobalt background */
+
+  /* Semantic — status only, warm-tuned for paper canvas */
+  --color-overdue: #B84A2C;             /* Terracotta red */
+  --color-overdue-soft: rgba(184, 74, 44, 0.10);
+  --color-overdue-fg-on-soft: #8C3720;
+
+  --color-due-soon: #B27317;            /* Warm amber */
+  --color-due-soon-soft: rgba(178, 115, 23, 0.10);
+  --color-due-soon-fg-on-soft: #85560F;
+
+  --color-upcoming: #8A8880;            /* Warm slate — neutral state */
+  --color-upcoming-soft: rgba(138, 136, 128, 0.10);
+  --color-upcoming-fg-on-soft: #55534D;
+
+  --color-filed: #5A6F3E;               /* Olive green */
+  --color-filed-soft: rgba(90, 111, 62, 0.09);
+  --color-filed-fg-on-soft: #405028;
+
+  --color-notice: #7A4E9E;              /* Warm violet — government notices */
+  --color-notice-soft: rgba(122, 78, 158, 0.10);
+  --color-notice-fg-on-soft: #5B3878;
+
+  /* Utility */
+  --color-focus-ring: #2540DE;
+  --color-selection: rgba(37, 64, 222, 0.16);
+
+  /* Shadows */
+  --shadow-dropdown: 0 6px 20px -6px rgba(27, 26, 23, 0.12), 0 2px 6px -2px rgba(27, 26, 23, 0.08);
+  --shadow-dialog: 0 24px 48px -12px rgba(27, 26, 23, 0.18), 0 8px 20px -6px rgba(27, 26, 23, 0.10);
+  --shadow-toast: 0 12px 32px -8px rgba(27, 26, 23, 0.16), 0 4px 12px -4px rgba(27, 26, 23, 0.08);
+
+  /* Scrim (dialog overlay) */
+  --color-scrim: rgba(27, 26, 23, 0.24);
+
+  color-scheme: light;
+}
+
+/* --------------------------------------------------------------
+   DARK THEME
+   Warm dark charcoal, not pure black. Preserves brand personality.
+   -------------------------------------------------------------- */
+[data-theme='dark'] {
+  /* Canvas / surfaces */
+  --color-canvas: #151412;              /* Warm dark charcoal */
+  --color-card: #1D1B18;                /* Lifted surface */
+  --color-subtle: #252320;              /* Hover, subtle fills */
+  --color-subtle-2: #2C2A26;            /* Deeper subtle */
+  --color-hairline: #302D28;            /* Dividers */
+  --color-hairline-strong: #3D3A34;
+
+  /* Text ladder */
+  --color-text-primary: #F3F1EA;        /* Warm off-white */
+  --color-text-secondary: #B5B1A4;
+  --color-text-tertiary: #8A867B;
+  --color-text-quaternary: #6B6862;
+
+  /* Cobalt — lifted for legibility on dark */
+  --color-cobalt: #5A73FF;
+  --color-cobalt-hover: #7488FF;
+  --color-cobalt-pressed: #4560F0;
+  --color-cobalt-soft: rgba(90, 115, 255, 0.14);
+  --color-cobalt-soft-hover: rgba(90, 115, 255, 0.20);
+  --color-cobalt-fg-on-soft: #93A5FF;
+
+  /* Semantic — lifted for dark contrast */
+  --color-overdue: #E27553;
+  --color-overdue-soft: rgba(226, 117, 83, 0.15);
+  --color-overdue-fg-on-soft: #EF9075;
+
+  --color-due-soon: #D89740;
+  --color-due-soon-soft: rgba(216, 151, 64, 0.15);
+  --color-due-soon-fg-on-soft: #E6AE60;
+
+  --color-upcoming: #A8A69C;
+  --color-upcoming-soft: rgba(168, 166, 156, 0.14);
+  --color-upcoming-fg-on-soft: #B8B6AC;
+
+  --color-filed: #94AD70;
+  --color-filed-soft: rgba(148, 173, 112, 0.15);
+  --color-filed-fg-on-soft: #A8C085;
+
+  --color-notice: #B08BD4;
+  --color-notice-soft: rgba(176, 139, 212, 0.15);
+  --color-notice-fg-on-soft: #C4A5E0;
+
+  /* Utility */
+  --color-focus-ring: #7488FF;
+  --color-selection: rgba(90, 115, 255, 0.24);
+
+  /* Shadows — heavier for dark */
+  --shadow-dropdown: 0 8px 24px -6px rgba(0, 0, 0, 0.48), 0 2px 8px -2px rgba(0, 0, 0, 0.32);
+  --shadow-dialog: 0 32px 64px -16px rgba(0, 0, 0, 0.60), 0 12px 24px -8px rgba(0, 0, 0, 0.40);
+  --shadow-toast: 0 16px 40px -10px rgba(0, 0, 0, 0.52), 0 4px 16px -4px rgba(0, 0, 0, 0.32);
+
+  --color-scrim: rgba(0, 0, 0, 0.60);
+
+  color-scheme: dark;
+}
