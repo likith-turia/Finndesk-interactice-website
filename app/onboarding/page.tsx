@@ -40,8 +40,8 @@ function stateFromGstin(gstin: string): { state: string; stateCode: string } | n
   return state ? { state, stateCode: code } : null;
 }
 
-type GstinDraft = { id: string; gstin: string; state: string; stateCode: string; username: string; syncFrequencyDays: SyncFrequencyDays };
-type CredDraft = { identifierValue: string; username: string; syncFrequencyDays: SyncFrequencyDays };
+type GstinDraft = { id: string; gstin: string; state: string; stateCode: string; username: string; password: string; syncFrequencyDays: SyncFrequencyDays };
+type CredDraft = { identifierValue: string; username: string; password: string; syncFrequencyDays: SyncFrequencyDays };
 
 // ─── Step rail item (desktop vertical) ──────────────────────────────────────
 function StepRailItem({
@@ -132,26 +132,30 @@ export default function OnboardingPage() {
   }, []);
 
   // ─── Credential drafts ───────────────────────────────────────────────────
-  const [gstins, setGstins] = React.useState<GstinDraft[]>([]);
-  const [gstinInput, setGstinInput] = React.useState('');
+  const emptyGstin = (): GstinDraft => ({
+    id: `draft_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+    gstin: '', state: '', stateCode: '', username: '', password: '', syncFrequencyDays: 3,
+  });
+  const [gstins, setGstins] = React.useState<GstinDraft[]>([emptyGstin()]);
   const [gstinTab, setGstinTab] = React.useState<'manual' | 'bulk'>('manual');
   const [bulkPreview, setBulkPreview] = React.useState<GstinDraft[] | null>(null);
 
-  const [pan, setPan] = React.useState<CredDraft>({ identifierValue: '', username: '', syncFrequencyDays: 3 });
+  const [pan, setPan] = React.useState<CredDraft>({ identifierValue: '', username: '', password: '', syncFrequencyDays: 3 });
   const [panDone, setPanDone] = React.useState(false);
-  const [tan, setTan] = React.useState<CredDraft>({ identifierValue: '', username: '', syncFrequencyDays: 3 });
+  const [tan, setTan] = React.useState<CredDraft>({ identifierValue: '', username: '', password: '', syncFrequencyDays: 3 });
   const [tanDone, setTanDone] = React.useState(false);
 
   // ─── Invite drafts ───────────────────────────────────────────────────────
   const [invites, setInvites] = React.useState<Array<{ email: string; permissionRole: User['permissionRole'] }>>([]);
   const [inviteEmail, setInviteEmail] = React.useState('');
 
-  const credentialsDoneCount = (gstins.length > 0 ? 1 : 0) + (panDone ? 1 : 0) + (tanDone ? 1 : 0);
+  const validGstins = gstins.filter((g) => g.gstin.length === 15);
+  const credentialsDoneCount = (validGstins.length > 0 ? 1 : 0) + (panDone ? 1 : 0) + (tanDone ? 1 : 0);
 
   // ─── Rail status helper ──────────────────────────────────────────────────
   const stepDoneMap: Partial<Record<Step, boolean>> = {
     entity: entityDone,
-    gstin: gstins.length > 0,
+    gstin: validGstins.length > 0,
     pan: panDone,
     tan: tanDone,
     invite: invites.length > 0,
@@ -193,17 +197,23 @@ export default function OnboardingPage() {
     goNext();
   }
 
-  function addGstinDraft(gstin: string) {
-    const lookup = stateFromGstin(gstin);
-    if (!lookup) {
-      toast.error('Unrecognized state code — enter a valid 15-character GSTIN.');
-      return;
-    }
-    setGstins((prev) => [
-      ...prev,
-      { id: `draft_${Date.now()}`, gstin, ...lookup, username: '', syncFrequencyDays: 3 },
-    ]);
-    setGstinInput('');
+  function updateGstin(id: string, field: keyof GstinDraft, value: string | number) {
+    setGstins((prev) =>
+      prev.map((g) => {
+        if (g.id !== id) return g;
+        const updated = { ...g, [field]: value };
+        if (field === 'gstin') {
+          const lookup = stateFromGstin(value as string);
+          updated.state = lookup?.state ?? '';
+          updated.stateCode = lookup?.stateCode ?? '';
+        }
+        return updated;
+      })
+    );
+  }
+
+  function addGstinCard() {
+    setGstins((prev) => [...prev, emptyGstin()]);
   }
 
   function downloadTemplate() {
@@ -219,8 +229,8 @@ export default function OnboardingPage() {
 
   function handleBulkFileSelected() {
     setBulkPreview([
-      { id: 'bulk_1', gstin: '07AABCU9603R1ZV', state: 'Delhi', stateCode: '07', username: '', syncFrequencyDays: 3 },
-      { id: 'bulk_2', gstin: '29AAKCS7666H1Z2', state: 'Karnataka', stateCode: '29', username: '', syncFrequencyDays: 3 },
+      { id: 'bulk_1', gstin: '07AABCU9603R1ZV', state: 'Delhi', stateCode: '07', username: '', password: '', syncFrequencyDays: 3 },
+      { id: 'bulk_2', gstin: '29AAKCS7666H1Z2', state: 'Karnataka', stateCode: '29', username: '', password: '', syncFrequencyDays: 3 },
     ]);
   }
 
@@ -233,14 +243,14 @@ export default function OnboardingPage() {
   }
 
   function handleGstinContinue() {
-    if (gstins.length > 0 && entityDone) {
-      const creds: Credential[] = gstins.map((g, i) => ({
+    if (validGstins.length > 0 && entityDone) {
+      const creds: Credential[] = validGstins.map((g, i) => ({
         id: `cred_new_gstin_${i}_${Date.now()}`,
         entityId: 'pending',
         type: 'GSTIN' as CredentialType,
         identifierValue: g.gstin,
         username: g.username || '—',
-        password: '••••••••',
+        password: g.password || '—',
         syncFrequencyDays: g.syncFrequencyDays,
         status: 'Active',
         lastSyncedAt: new Date().toISOString(),
@@ -258,7 +268,7 @@ export default function OnboardingPage() {
         type: 'PAN',
         identifierValue: pan.identifierValue.trim(),
         username: pan.username || '—',
-        password: '••••••••',
+        password: pan.password || '—',
         syncFrequencyDays: pan.syncFrequencyDays,
         status: 'Active',
         lastSyncedAt: new Date().toISOString(),
@@ -276,7 +286,7 @@ export default function OnboardingPage() {
         type: 'TAN',
         identifierValue: tan.identifierValue.trim(),
         username: tan.username || '—',
-        password: '••••••••',
+        password: tan.password || '—',
         syncFrequencyDays: tan.syncFrequencyDays,
         status: 'Active',
         lastSyncedAt: new Date().toISOString(),
@@ -468,6 +478,8 @@ export default function OnboardingPage() {
                     <h1 className="text-[18px] font-medium text-primary tracking-[-0.008em]">Add GSTIN(s)</h1>
                     <p className="text-[13px] text-tertiary mt-1">Unlimited GSTINs per entity. Add manually or import a template.</p>
                   </div>
+
+                  {/* Tab toggle */}
                   <div className="flex items-center gap-1 border-b border-hairline">
                     {(['manual', 'bulk'] as const).map((tab) => (
                       <button
@@ -484,25 +496,75 @@ export default function OnboardingPage() {
                   </div>
 
                   {gstinTab === 'manual' ? (
-                    <div className="flex items-end gap-2">
-                      <div className="flex-1">
-                        <Field label="GSTIN">
-                          <Input
-                            className="font-mono"
-                            placeholder="27AAPFU0939F1ZV"
-                            value={gstinInput}
-                            onChange={(e) => setGstinInput(e.target.value.toUpperCase())}
-                            maxLength={15}
-                          />
-                        </Field>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => gstinInput.length === 15 && addGstinDraft(gstinInput)}
-                        disabled={gstinInput.length !== 15}
-                      >
-                        Add
+                    <div className="space-y-3">
+                      {gstins.map((g, idx) => (
+                        <div key={g.id} className="border border-hairline rounded-lg p-4 space-y-3 bg-canvas">
+                          {/* Card header */}
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-tertiary">
+                              GSTIN {idx + 1}
+                            </span>
+                            {idx > 0 && (
+                              <button
+                                onClick={() => setGstins((prev) => prev.filter((x) => x.id !== g.id))}
+                                className="text-[12px] text-tertiary hover:text-overdue"
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </div>
+                          {/* Fields */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <Field label="GSTIN" required>
+                              <div className="relative">
+                                <Input
+                                  className="font-mono"
+                                  placeholder="27AAPFU0939F1ZV"
+                                  value={g.gstin}
+                                  onChange={(e) => updateGstin(g.id, 'gstin', e.target.value.toUpperCase())}
+                                  maxLength={15}
+                                />
+                                {g.state && (
+                                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-tertiary pointer-events-none">
+                                    {g.state}
+                                  </span>
+                                )}
+                              </div>
+                            </Field>
+                            <Field label="Sync frequency">
+                              <Select
+                                value={String(g.syncFrequencyDays)}
+                                onValueChange={(v) => updateGstin(g.id, 'syncFrequencyDays', Number(v))}
+                              >
+                                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  {SYNC_OPTIONS.map((d) => (
+                                    <SelectItem key={d} value={String(d)}>Every {d} day{d > 1 ? 's' : ''}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </Field>
+                            <Field label="Portal username">
+                              <Input
+                                placeholder="GST portal user ID"
+                                value={g.username}
+                                onChange={(e) => updateGstin(g.id, 'username', e.target.value)}
+                              />
+                            </Field>
+                            <Field label="Portal password">
+                              <Input
+                                type="password"
+                                placeholder="••••••••"
+                                value={g.password}
+                                onChange={(e) => updateGstin(g.id, 'password', e.target.value)}
+                              />
+                            </Field>
+                          </div>
+                        </div>
+                      ))}
+
+                      <Button type="button" variant="ghost" size="sm" onClick={addGstinCard}>
+                        + Add another GSTIN
                       </Button>
                     </div>
                   ) : (
@@ -535,25 +597,6 @@ export default function OnboardingPage() {
                       )}
                     </div>
                   )}
-
-                  {gstins.length > 0 && (
-                    <div className="space-y-2">
-                      {gstins.map((g) => (
-                        <div key={g.id} className="flex items-center justify-between bg-subtle rounded-md px-3 py-2">
-                          <div>
-                            <div className="font-mono text-[13px] text-primary">{g.gstin}</div>
-                            <div className="text-[11px] text-tertiary">{g.state}</div>
-                          </div>
-                          <button
-                            onClick={() => setGstins((prev) => prev.filter((x) => x.id !== g.id))}
-                            className="text-[12px] text-tertiary hover:text-overdue"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </div>
               )}
 
@@ -575,7 +618,19 @@ export default function OnboardingPage() {
                   </Field>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Field label="Portal username">
-                      <Input value={pan.username} onChange={(e) => setPan({ ...pan, username: e.target.value })} />
+                      <Input
+                        placeholder="e-filing portal user ID"
+                        value={pan.username}
+                        onChange={(e) => setPan({ ...pan, username: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Portal password">
+                      <Input
+                        type="password"
+                        placeholder="••••••••"
+                        value={pan.password}
+                        onChange={(e) => setPan({ ...pan, password: e.target.value })}
+                      />
                     </Field>
                     <Field label="Sync frequency">
                       <Select
@@ -612,7 +667,19 @@ export default function OnboardingPage() {
                   </Field>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Field label="Portal username">
-                      <Input value={tan.username} onChange={(e) => setTan({ ...tan, username: e.target.value })} />
+                      <Input
+                        placeholder="TRACES user ID"
+                        value={tan.username}
+                        onChange={(e) => setTan({ ...tan, username: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Portal password">
+                      <Input
+                        type="password"
+                        placeholder="••••••••"
+                        value={tan.password}
+                        onChange={(e) => setTan({ ...tan, password: e.target.value })}
+                      />
                     </Field>
                     <Field label="Sync frequency">
                       <Select
