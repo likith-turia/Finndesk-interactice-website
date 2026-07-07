@@ -59,6 +59,7 @@ function StepRailItem({
     <div className="flex gap-3">
       <div className="flex flex-col items-center">
         <div
+          aria-label={`Step ${index + 1}: ${label} — ${status}`}
           className={cn(
             'w-[22px] h-[22px] rounded-full flex items-center justify-center text-[10px] font-semibold flex-shrink-0 border transition-all duration-150',
             status === 'active' && 'bg-cobalt-soft border-cobalt text-cobalt',
@@ -132,11 +133,16 @@ export default function OnboardingPage() {
   }, []);
 
   // ─── Credential drafts ───────────────────────────────────────────────────
-  const emptyGstin = (): GstinDraft => ({
-    id: `draft_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+  // emptyGstin uses a counter instead of Math.random() to avoid SSR/hydration mismatch
+  const gstinCounter = React.useRef(0);
+  const emptyGstin = React.useCallback((): GstinDraft => ({
+    id: `draft_${++gstinCounter.current}`,
     gstin: '', state: '', stateCode: '', username: '', password: '', syncFrequencyDays: 3,
-  });
-  const [gstins, setGstins] = React.useState<GstinDraft[]>([emptyGstin()]);
+  }), []);
+  const [gstins, setGstins] = React.useState<GstinDraft[]>(() => [{
+    id: 'draft_0',
+    gstin: '', state: '', stateCode: '', username: '', password: '', syncFrequencyDays: 3,
+  }]);
   const [gstinTab, setGstinTab] = React.useState<'manual' | 'bulk'>('manual');
   const [bulkPreview, setBulkPreview] = React.useState<GstinDraft[] | null>(null);
 
@@ -316,7 +322,7 @@ export default function OnboardingPage() {
         permissionRole: inv.permissionRole,
         capTableEsopAccess: false,
         avatarInitials: inv.email.slice(0, 2).toUpperCase(),
-        avatarColor: '#5A6F3E',
+        avatarColor: 'var(--color-filed)',
       };
       inviteUser(user);
     });

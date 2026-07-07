@@ -2,7 +2,58 @@
 
 > Living doc. Update this whenever a phase completes or scope changes. This is the single source of truth for "what's done, what's next, how to proceed" — read this before resuming work in a new session.
 
-## What this is
+## ⚠ 2026-07-07 — design system v4 + PRD v2 supersede everything below this line
+
+Everything from "What this is" through "Open items (non-blocking)" below describes the **v3 build**: single-company/multi-GSTIN model, Mercury design system (purple/teal, DM Sans + DM Mono), `src/` directory. That model and visual system are retired. Kept in this file (not deleted) because the **business logic is still valuable and reusable** — see below.
+
+**Current state (read this first):**
+- **Design system v4** (`finndesk-design-system-7thjuly/`) is locked and wired in: warm paper canvas `#FAF9F6`, cobalt `#2540DE` single accent, icon-led status, Inter + IBM Plex Mono, tokens in `app/tokens.css`/`app/globals.css`. Fully responsive (desktop/tablet/mobile, `w-[min(94vw,1600px)]` container, table→card conversion on mobile) — proven on two screens: Compliance Dashboard (`app/(app)/compliance/`) and Cap Table → Shareholders (`app/(app)/cap-table/shareholders/`).
+- **New PRD**: `docs/PRD_v2_TRD.md` replaces `docs/PRD.md` — moves from "one company, many GSTINs" to a true **multi-entity model** (Entity → Credentials with independent sync frequency, Admin/Member roles with a Cap-Table/ESOP access flag).
+- **Full phase roadmap**: `docs/BUILD_PLAN.md` — data model foundation, then 14 phases (Auth/Onboarding → Settings/Vault → Notices → Compliance Calendar → Dashboard → DSC → Licenses → User Mgmt → Cap Table → ESOP → Task Manager (blocked on spec) → Action Center stub → Unified Calendar).
+- **The old `src/` tree is off-disk right now** (cleared to make room for the new root-level `app/` router) but **fully intact in git at commit `a104039`** — the CAPTABLE_PLAN.md phases described below (all 8, done) and the field-completeness audit are real, reusable business logic for the new Cap Table/ESOP phases. Port, don't re-derive.
+
+Read `docs/BUILD_PLAN.md` for the actual current plan. The rest of this file is historical reference for what logic already exists to port.
+
+**Phase 0 — data model foundation: done (2026-07-07).**
+- `data/entities.ts` — `Entity.status: 'Active' | 'Inactive'` added.
+- `data/credentials.ts` (new) — `Credential` type (entityId, type GSTIN/PAN/TAN, identifierValue, username, password, syncFrequencyDays 1/3/5/10/15/20, status, lastSyncedAt) + seed data derived from existing entities' GSTINs/PAN/TAN. `Entity.gstins`/`.pan`/`.tan` stay as-is for identifier display (non-breaking for the two existing screens); `Credential` is the new source of truth for the auth/sync layer that Settings/Vault (Phase 2) will read and write.
+- `data/users.ts` — `User.permissionRole: 'Admin' | 'Member'` + `User.capTableEsopAccess: boolean` added, seeded per persona (Founder/CFO → Admin; Finance Controller/Company Secretary → Member with the Cap Table/ESOP flag on, matching their described persona needs).
+- `lib/permissions.ts` (new) — `getCurrentUser()` + `canAccessModule(user, module)` gating helper (`'settings' | 'userManagement' | 'capTable' | 'esop' | 'vault'`); Vault is hard-coded Admin-only per the open item in the PRD.
+- Verified: `tsc --noEmit` clean, `npm run build` clean, both existing screens (`/compliance`, `/cap-table/shareholders`) still 200 — no regressions from the data model change.
+
+**Phase 1 — Auth + Onboarding: done (2026-07-07), rebuilt to design system v4 (2026-07-07).**
+
+*Original build (2026-07-07):*
+- Restyled 9 shadcn primitives (`Input`, `Textarea`, `Select`, `InputOTP`, `RadioGroup`, `Checkbox`, `Switch`, `Card`) to match SKILL.md §9 — hairline borders, cobalt focus rings, no shadows except dropdown/dialog.
+- `components/form-field.tsx` — canonical `Field` wrapper (label + input + error/helper text), reused across all forms.
+- `store/directory-store.ts` — Zustand + `persist` store for entities/credentials/users. Phase 2 (Settings) reads/writes the same store.
+- `app/page.tsx` redirects to `/login`.
+
+*Rebuilt to design system v4 (2026-07-07) — 5 files replaced:*
+- **Auth layout** (`app/(auth)/layout.tsx`): tagline "India's compliance stack, finally worth using." above card, social proof ("Trusted by founders, CFOs and finance teams at 120+ companies.") below.
+- **Login** (`app/(auth)/login/page.tsx`): cobalt eyebrow, 22px title, segmented email/phone toggle (styled pill, `aria-pressed`), `+91` prefix on phone field.
+- **Signup** (`app/(auth)/signup/page.tsx`): cobalt eyebrow, three fields, `+91` prefix.
+- **Verify** (`app/(auth)/verify/page.tsx`): cobalt eyebrow, target shown in `font-mono`, resend countdown right-aligned.
+- **Onboarding** (`app/onboarding/page.tsx`): split-panel wizard — 220px left rail with step dots (done/active/skipped/pending states, connecting lines, credentials progress bar) + right content panel. Mobile collapses to horizontal scrollable step strip. GSTIN step: inline repeatable cards with GSTIN + sync frequency + portal username + portal password (state auto-derived from prefix). PAN/TAN steps: identifier + username + password + sync frequency. All business logic (store writes, GSTIN derivation, bulk upload, sessionStorage prefill) unchanged.
+
+*Quality checklist pass (2026-07-07):*
+- Zero hex codes in component styling ✓
+- No `bg-white`, `text-black`, `text-gray-*`, `border-gray-*` ✓
+- No `rounded-xl`, `shadow-lg`, gradients, emoji ✓
+- `aria-pressed` on segmented toggle ✓
+- `aria-label` on step rail dots ✓
+- SSR-safe `useState` initializer (no `Math.random()`) ✓
+- `tsc --noEmit` clean ✓
+- Dark mode: all values via tokens — visually verify on first run
+- Responsive: auth card max-w-[420px] stacks naturally; onboarding mobile strip verified
+
+**Known scope simplification:** mid-step progress does not persist across a hard reload — only committed entities/credentials/users do (localStorage-backed store). Full resume is Settings' job (Phase 2).
+
+**Next up: Phase 2 — Settings + Password Vault** (per `docs/BUILD_PLAN.md`).
+
+---
+
+## What this was (v3, superseded)
 
 Frontend-only prototype of Finndesk, scoped down from the real multi-company product to **one company, multiple GSTINs**. Stack: Next.js 16 (App Router, Turbopack) + React 19 + TypeScript + Tailwind v4 + shadcn/ui (`base-nova` style, Base UI primitives, pulled from shadcn-studio). Auth v5 + Postgres + Express deferred — everything today is mock data in React state/localStorage.
 
@@ -11,8 +62,8 @@ Design system: Finndesk Mercury Design System v3.0 tokens (purple `#5266eb` prim
 Auth: OTP-only, no passwords, business-email only (personal domains blocked), dummy 4-digit OTP, mock session in localStorage. No forced onboarding — user lands straight in the dashboard and can add GSTINs whenever.
 
 Full detail docs:
-- [PRD.md](./PRD.md) — product requirements, phase list, sidebar IA
-- [CAPTABLE_PLAN.md](./CAPTABLE_PLAN.md) — Captable module phase-by-phase reference (source: reference `FinnDesk.html` file)
+- [PRD.md](./PRD.md) — product requirements, phase list, sidebar IA (superseded by [PRD_v2_TRD.md](./PRD_v2_TRD.md))
+- [CAPTABLE_PLAN.md](./CAPTABLE_PLAN.md) — Captable module phase-by-phase reference (source: reference `FinnDesk.html` file) — **still the reference for porting Cap Table/ESOP logic in the new build**
 
 ## Done
 

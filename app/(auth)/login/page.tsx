@@ -53,6 +53,7 @@ export default function LoginPage() {
             <button
               key={ch}
               type="button"
+              aria-pressed={channel === ch}
               onClick={() => {
                 setChannel(ch);
                 setValue('');
@@ -61,7 +62,7 @@ export default function LoginPage() {
               className={cn(
                 'flex-1 h-7 text-[12px] font-medium rounded-[4px] transition-colors',
                 channel === ch
-                  ? 'bg-card text-primary border border-hairline shadow-none'
+                  ? 'bg-card text-primary border border-hairline'
                   : 'text-tertiary hover:text-secondary'
               )}
             >
